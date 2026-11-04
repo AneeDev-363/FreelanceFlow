@@ -20,21 +20,30 @@ class FreelanceFlowApp extends StatelessWidget {
         useMaterial3: true,
         scaffoldBackgroundColor: pageBackground,
         fontFamily: 'Roboto',
-        colorScheme: ColorScheme.fromSeed(seedColor: primaryBlue),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: primaryBlue,
+        ),
       ),
       home: const HomePage(),
     );
   }
 }
 
+// Task model
 class TaskItem {
   final String title;
+  final String description;
+  final String clientName;
   final String priority;
+  final String status;
   bool completed;
 
   TaskItem({
     required this.title,
+    this.description = '',
+    this.clientName = '',
     required this.priority,
+    this.status = 'Pending',
     this.completed = false,
   });
 }
@@ -48,18 +57,42 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final List<TaskItem> tasks = [
-    TaskItem(title: 'Design client dashboard', priority: 'High'),
-    TaskItem(title: 'Send project proposal', priority: 'Medium'),
-    TaskItem(title: 'Review project feedback', priority: 'Low'),
+    TaskItem(
+      title: 'Design client dashboard',
+      description: 'Create a clean dashboard layout.',
+      clientName: 'Creative Studio',
+      priority: 'High',
+      status: 'In Progress',
+    ),
+    TaskItem(
+      title: 'Send project proposal',
+      description: 'Prepare and send the project proposal.',
+      clientName: 'Rahim',
+      priority: 'Medium',
+      status: 'Pending',
+    ),
+    TaskItem(
+      title: 'Review project feedback',
+      description: 'Review feedback and make updates.',
+      clientName: 'Design Co.',
+      priority: 'Low',
+      status: 'Pending',
+    ),
   ];
 
   int selectedTab = 0;
 
-  int get completedTasks => tasks.where((task) => task.completed).length;
+  int get completedTasks =>
+      tasks.where((task) => task.completed).length;
 
+  // Add Task form
   Future<void> addTask() async {
     final titleController = TextEditingController();
+    final descriptionController = TextEditingController();
+    final clientController = TextEditingController();
+
     String priority = 'Medium';
+    String status = 'Pending';
 
     final result = await showDialog<TaskItem>(
       context: context,
@@ -69,61 +102,178 @@ class _HomePageState extends State<HomePage> {
             return AlertDialog(
               title: const Text(
                 'Add New Task',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: titleController,
-                    autofocus: true,
-                    decoration: InputDecoration(
-                      labelText: 'Task name',
-                      hintText: 'e.g. Complete client report',
-                      prefixIcon: const Icon(Icons.edit_note),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+              content: SizedBox(
+                width: 350,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // TextField 1: Task Name
+                      TextField(
+                        controller: titleController,
+                        autofocus: true,
+                        decoration: InputDecoration(
+                          labelText: 'Task Name',
+                          hintText: 'e.g. Create a website',
+                          prefixIcon: const Icon(
+                            Icons.edit_note,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius:
+                                BorderRadius.circular(14),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  DropdownButtonFormField<String>(
-                    value: priority,
-                    decoration: InputDecoration(
-                      labelText: 'Priority',
-                      prefixIcon: const Icon(Icons.flag_outlined),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+
+                      const SizedBox(height: 14),
+
+                      // TextField 2: Description
+                      TextField(
+                        controller: descriptionController,
+                        maxLines: 2,
+                        decoration: InputDecoration(
+                          labelText: 'Description',
+                          hintText: 'Describe your task',
+                          prefixIcon: const Icon(
+                            Icons.description_outlined,
+                          ),
+                          alignLabelWithHint: true,
+                          border: OutlineInputBorder(
+                            borderRadius:
+                                BorderRadius.circular(14),
+                          ),
+                        ),
                       ),
-                    ),
-                    items: ['Low', 'Medium', 'High'].map((item) {
-                      return DropdownMenuItem(
-                        value: item,
-                        child: Text(item),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setDialogState(() => priority = value);
-                      }
-                    },
+
+                      const SizedBox(height: 14),
+
+                      // TextField 3: Client Name
+                      TextField(
+                        controller: clientController,
+                        decoration: InputDecoration(
+                          labelText: 'Client Name',
+                          hintText: 'e.g. Rahim',
+                          prefixIcon: const Icon(
+                            Icons.person_outline,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius:
+                                BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // Dropdown 1: Priority
+                      DropdownButtonFormField<String>(
+                        value: priority,
+                        decoration: InputDecoration(
+                          labelText: 'Priority',
+                          prefixIcon: const Icon(
+                            Icons.flag_outlined,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius:
+                                BorderRadius.circular(14),
+                          ),
+                        ),
+                        items: [
+                          'Low',
+                          'Medium',
+                          'High',
+                        ].map((item) {
+                          return DropdownMenuItem<String>(
+                            value: item,
+                            child: Text(item),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setDialogState(() {
+                              priority = value;
+                            });
+                          }
+                        },
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // Dropdown 2: Status
+                      DropdownButtonFormField<String>(
+                        value: status,
+                        decoration: InputDecoration(
+                          labelText: 'Task Status',
+                          prefixIcon: const Icon(
+                            Icons.pending_actions,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius:
+                                BorderRadius.circular(14),
+                          ),
+                        ),
+                        items: [
+                          'Pending',
+                          'In Progress',
+                          'Completed',
+                        ].map((item) {
+                          return DropdownMenuItem<String>(
+                            value: item,
+                            child: Text(item),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setDialogState(() {
+                              status = value;
+                            });
+                          }
+                        },
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
                   child: const Text('Cancel'),
                 ),
                 FilledButton(
                   onPressed: () {
-                    final title = titleController.text.trim();
+                    final title =
+                        titleController.text.trim();
 
-                    if (title.isEmpty) return;
+                    if (title.isEmpty) {
+                      ScaffoldMessenger.of(this.context)
+                          .showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Please enter a task name.',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
 
                     Navigator.pop(
                       dialogContext,
-                      TaskItem(title: title, priority: priority),
+                      TaskItem(
+                        title: title,
+                        description:
+                            descriptionController.text.trim(),
+                        clientName:
+                            clientController.text.trim(),
+                        priority: priority,
+                        status: status,
+                        completed: status == 'Completed',
+                      ),
                     );
                   },
                   child: const Text('Save Task'),
@@ -136,15 +286,19 @@ class _HomePageState extends State<HomePage> {
     );
 
     titleController.dispose();
+    descriptionController.dispose();
+    clientController.dispose();
 
-    if (result != null) {
-      setState(() => tasks.insert(0, result));
+    if (result != null && mounted) {
+      setState(() {
+        tasks.insert(0, result);
+      });
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Task added successfully!')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Task added successfully!'),
+        ),
+      );
     }
   }
 
@@ -156,6 +310,17 @@ class _HomePageState extends State<HomePage> {
         return const Color(0xFFE89B28);
       default:
         return const Color(0xFF269D80);
+    }
+  }
+
+  Color statusColor(String status) {
+    switch (status) {
+      case 'Completed':
+        return const Color(0xFF269D80);
+      case 'In Progress':
+        return const Color(0xFF5B5FEF);
+      default:
+        return const Color(0xFFE89B28);
     }
   }
 
@@ -173,17 +338,31 @@ class _HomePageState extends State<HomePage> {
           index: selectedTab,
           children: [
             buildHome(),
-            buildPlaceholder('Projects', Icons.folder_open_rounded),
-            buildPlaceholder('My Tasks', Icons.check_circle_outline),
-            buildPlaceholder('Invoices', Icons.receipt_long_rounded),
-            buildPlaceholder('My Profile', Icons.person_outline_rounded),
+            buildPlaceholder(
+              'Projects',
+              Icons.folder_open_rounded,
+            ),
+            buildPlaceholder(
+              'My Tasks',
+              Icons.check_circle_outline,
+            ),
+            buildPlaceholder(
+              'Invoices',
+              Icons.receipt_long_rounded,
+            ),
+            buildPlaceholder(
+              'My Profile',
+              Icons.person_outline_rounded,
+            ),
           ],
         ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedTab,
         onDestinationSelected: (index) {
-          setState(() => selectedTab = index);
+          setState(() {
+            selectedTab = index;
+          });
         },
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFE8E8FF),
@@ -230,7 +409,10 @@ class _HomePageState extends State<HomePage> {
               width: 46,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF7778FF), Color(0xFF4B4BD8)],
+                  colors: [
+                    Color(0xFF7778FF),
+                    Color(0xFF4B4BD8),
+                  ],
                 ),
                 borderRadius: BorderRadius.circular(15),
               ),
@@ -265,18 +447,22 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             IconButton(
-              onPressed: () => showMessage('You are all caught up!'),
-              icon: const Icon(Icons.notifications_none_rounded),
+              onPressed: () {
+                showMessage('You are all caught up!');
+              },
+              icon: const Icon(
+                Icons.notifications_none_rounded,
+              ),
               style: IconButton.styleFrom(
                 backgroundColor: Colors.white,
                 fixedSize: const Size(46, 46),
               ),
             ),
             const SizedBox(width: 8),
-            CircleAvatar(
+            const CircleAvatar(
               radius: 22,
-              backgroundColor: const Color(0xFFE3E4FF),
-              child: const Text(
+              backgroundColor: Color(0xFFE3E4FF),
+              child: Text(
                 'A',
                 style: TextStyle(
                   color: primaryBlue,
@@ -297,7 +483,10 @@ class _HomePageState extends State<HomePage> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF696BFA), Color(0xFF4547C8)],
+              colors: [
+                Color(0xFF696BFA),
+                Color(0xFF4547C8),
+              ],
             ),
             borderRadius: BorderRadius.circular(25),
             boxShadow: [
@@ -342,7 +531,8 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Stay focused, manage your work,\nand grow your freelance business.',
+                'Stay focused, manage your work,\n'
+                'and grow your freelance business.',
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.85),
                   height: 1.5,
@@ -386,6 +576,7 @@ class _HomePageState extends State<HomePage> {
         // Statistics
         sectionHeading('Your Overview', 'This month'),
         const SizedBox(height: 14),
+
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
@@ -434,6 +625,7 @@ class _HomePageState extends State<HomePage> {
         // Project progress
         sectionHeading('Project Progress', 'View all'),
         const SizedBox(height: 14),
+
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -473,7 +665,10 @@ class _HomePageState extends State<HomePage> {
                         SizedBox(height: 5),
                         Text(
                           'Client: Creative Studio',
-                          style: TextStyle(color: Colors.grey, fontSize: 11),
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 11,
+                          ),
                         ),
                       ],
                     ),
@@ -495,23 +690,33 @@ class _HomePageState extends State<HomePage> {
                   value: 0.68,
                   minHeight: 9,
                   backgroundColor: Color(0xFFECEEFF),
-                  valueColor: AlwaysStoppedAnimation(primaryBlue),
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(primaryBlue),
                 ),
               ),
               const SizedBox(height: 12),
               const Row(
                 children: [
-                  Icon(Icons.calendar_today_outlined,
-                      size: 13, color: Colors.grey),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 13,
+                    color: Colors.grey,
+                  ),
                   SizedBox(width: 6),
                   Text(
                     'Due Nov 15',
-                    style: TextStyle(color: Colors.grey, fontSize: 11),
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 11,
+                    ),
                   ),
                   Spacer(),
                   Text(
                     '17 of 25 tasks',
-                    style: TextStyle(color: Colors.grey, fontSize: 11),
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
@@ -533,7 +738,9 @@ class _HomePageState extends State<HomePage> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Center(
-              child: Text('No tasks yet. Add your first task!'),
+              child: Text(
+                'No tasks yet. Add your first task!',
+              ),
             ),
           )
         else
@@ -552,6 +759,7 @@ class _HomePageState extends State<HomePage> {
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Checkbox(
                     value: task.completed,
@@ -560,13 +768,17 @@ class _HomePageState extends State<HomePage> {
                       borderRadius: BorderRadius.circular(5),
                     ),
                     onChanged: (value) {
-                      setState(() => task.completed = value ?? false);
+                      setState(() {
+                        task.completed = value ?? false;
+                      });
                     },
                   ),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
                       children: [
+                        const SizedBox(height: 8),
                         Text(
                           task.title,
                           style: TextStyle(
@@ -578,40 +790,102 @@ class _HomePageState extends State<HomePage> {
                                 : TextDecoration.none,
                           ),
                         ),
-                        const SizedBox(height: 7),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: priorityColor(task.priority).withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(7),
-                          ),
-                          child: Text(
-                            task.priority,
-                            style: TextStyle(
-                              color: priorityColor(task.priority),
-                              fontWeight: FontWeight.w600,
-                              fontSize: 10,
+
+                        if (task.description.isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Text(
+                            task.description,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 11,
+                              height: 1.35,
                             ),
                           ),
+                        ],
+
+                        if (task.clientName.isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Text(
+                            'Client: ${task.clientName}',
+                            style: const TextStyle(
+                              color: Color(0xFF777777),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+
+                        const SizedBox(height: 8),
+
+                        Wrap(
+                          spacing: 7,
+                          runSpacing: 6,
+                          children: [
+                            Container(
+                              padding:
+                                  const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: priorityColor(task.priority)
+                                    .withOpacity(0.1),
+                                borderRadius:
+                                    BorderRadius.circular(7),
+                              ),
+                              child: Text(
+                                task.priority,
+                                style: TextStyle(
+                                  color:
+                                      priorityColor(task.priority),
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding:
+                                  const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: statusColor(task.status)
+                                    .withOpacity(0.1),
+                                borderRadius:
+                                    BorderRadius.circular(7),
+                              ),
+                              child: Text(
+                                task.status,
+                                style: TextStyle(
+                                  color: statusColor(task.status),
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
+
                   PopupMenuButton<String>(
                     onSelected: (value) {
                       if (value == 'delete') {
-                        setState(() => tasks.removeAt(index));
+                        setState(() {
+                          tasks.removeAt(index);
+                        });
                       }
                     },
                     itemBuilder: (context) => const [
-                      PopupMenuItem(
+                      PopupMenuItem<String>(
                         value: 'delete',
                         child: Row(
                           children: [
-                            Icon(Icons.delete_outline, color: Colors.red),
+                            Icon(
+                              Icons.delete_outline,
+                              color: Colors.red,
+                            ),
                             SizedBox(width: 8),
                             Text('Delete task'),
                           ],
@@ -633,7 +907,9 @@ class _HomePageState extends State<HomePage> {
           style: OutlinedButton.styleFrom(
             foregroundColor: primaryBlue,
             minimumSize: const Size(double.infinity, 48),
-            side: const BorderSide(color: Color(0xFFD9DAFF)),
+            side: const BorderSide(
+              color: Color(0xFFD9DAFF),
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(15),
             ),
@@ -645,7 +921,10 @@ class _HomePageState extends State<HomePage> {
         const Center(
           child: Text(
             'FreelanceFlow  •  Work smarter, grow faster',
-            style: TextStyle(color: Colors.grey, fontSize: 11),
+            style: TextStyle(
+              color: Colors.grey,
+              fontSize: 11,
+            ),
           ),
         ),
       ],
@@ -704,10 +983,18 @@ class _HomePageState extends State<HomePage> {
                   color: background,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: Icon(icon, color: color, size: 20),
+                child: Icon(
+                  icon,
+                  color: color,
+                  size: 20,
+                ),
               ),
               const Spacer(),
-              Icon(Icons.trending_up, color: color, size: 17),
+              Icon(
+                Icons.trending_up,
+                color: color,
+                size: 17,
+              ),
             ],
           ),
           Column(
@@ -724,12 +1011,18 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 3),
               Text(
                 title,
-                style: const TextStyle(color: darkText, fontSize: 11),
+                style: const TextStyle(
+                  color: darkText,
+                  fontSize: 11,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: TextStyle(color: color, fontSize: 10),
+                style: TextStyle(
+                  color: color,
+                  fontSize: 10,
+                ),
               ),
             ],
           ),
@@ -743,7 +1036,11 @@ class _HomePageState extends State<HomePage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 60, color: primaryBlue),
+          Icon(
+            icon,
+            size: 60,
+            color: primaryBlue,
+          ),
           const SizedBox(height: 16),
           Text(
             title,
@@ -760,7 +1057,11 @@ class _HomePageState extends State<HomePage> {
           ),
           const SizedBox(height: 20),
           FilledButton(
-            onPressed: () => setState(() => selectedTab = 0),
+            onPressed: () {
+              setState(() {
+                selectedTab = 0;
+              });
+            },
             child: const Text('Back to Home'),
           ),
         ],
